@@ -122,5 +122,10 @@ export interface LicenseStatus {
   activatedAt?: number;
 }
 
-export const STRIPE_CHECKOUT_URL = 'https://buy.stripe.com/9B67sK3UFaBVc08cms5J600';
+export const STRIPE_CHECKOUT_URL_EN = 'https://buy.stripe.com/9B67sK3UFaBVc08cms5J600';
+export const STRIPE_CHECKOUT_URL_PT = 'https://buy.stripe.com/5kQ3cu4YJdO7e8g86c5J601';
+export const STRIPE_CHECKOUT_URL = STRIPE_CHECKOUT_URL_EN;
 
+export function getStripeCheckoutUrl(lang: 'en' | 'pt'): string {
+  return lang === 'en' ? STRIPE_CHECKOUT_URL_EN : STRIPE_CHECKOUT_URL_PT;
+}

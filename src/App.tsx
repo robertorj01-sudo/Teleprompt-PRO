@@ -161,15 +161,32 @@ export default function App() {
 
   // Gravador de Vídeo e Áudio Integrado (MediaRecorder API)
   const videoRecorder = useVideoRecorder();
+  const [isPreparingRecording, setIsPreparingRecording] = useState<boolean>(false);
 
-  const handleStartRecording = () => {
+  const handleStartRecording = async () => {
+    if (videoRecorder.isRecording || videoRecorder.isFinalizing || isPreparingRecording) return;
+
+    const hadPreviewOpen = settings.webcamEnabled;
+    setIsPreparingRecording(true);
     setSettings((prev) => ({ ...prev, webcamEnabled: true }));
-    videoRecorder.startRecording();
+
+    // Aguarda um breve ciclo se a webcam preview já estava aberta para liberar a câmera no celular
+    if (hadPreviewOpen) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+
+    const started = await videoRecorder.startRecording();
+    setIsPreparingRecording(false);
+    if (!started && !hadPreviewOpen) {
+      setSettings((prev) => ({ ...prev, webcamEnabled: false }));
+    }
   };
 
-  const handleStopRecording = () => {
-    videoRecorder.stopRecording();
-    setIsRecordedVideoModalOpen(true);
+  const handleStopRecording = async () => {
+    const ready = await videoRecorder.stopRecording();
+    if (ready) {
+      setIsRecordedVideoModalOpen(true);
+    }
   };
 
   // Modais
@@ -840,9 +857,29 @@ export default function App() {
                 formattedEstimated={formattedEstimated}
               />
 
-              {/* Webcam Picture-in-Picture */}
+              {/* Indicador de erro ou finalização de vídeo */}
+              {videoRecorder.isFinalizing && (
+                <div className="absolute top-4 right-4 z-50 px-3.5 py-2 rounded-full bg-neutral-900/95 border border-amber-500/40 text-amber-300 text-xs font-semibold shadow-xl">
+                  {lang === 'en' ? 'Finalizing video file...' : 'Finalizando vídeo...'}
+                </div>
+              )}
+
+              {videoRecorder.error && (
+                <div className="absolute top-16 right-4 z-50 max-w-xs px-3.5 py-2 rounded-xl bg-rose-950/95 border border-rose-500/50 text-rose-200 text-xs shadow-xl">
+                  {videoRecorder.error}
+                </div>
+              )}
+
+              {/* Webcam Picture-in-Picture (compartilha stream único com o gravador) */}
               <WebcamOverlay
                 enabled={settings.webcamEnabled}
+                lang={lang}
+                videoFilter={settings.videoFilter}
+                onSelectFilter={(filterId) =>
+                  setSettings((prev) => ({ ...prev, videoFilter: filterId }))
+                }
+                externalStream={videoRecorder.activeStream}
+                isRecording={videoRecorder.isRecording || isPreparingRecording}
                 onClose={() =>
                   setSettings((prev) => ({ ...prev, webcamEnabled: false }))
                 }
@@ -945,9 +982,11 @@ export default function App() {
         videoUrl={videoRecorder.recordedVideoUrl}
         durationSeconds={videoRecorder.recordingDuration}
         licenseStatus={licenseStatus}
+        initialFilter={settings.videoFilter}
+        fileExtension={videoRecorder.fileExtension}
         onDownload={() =>
           videoRecorder.downloadRecording(
-            `${lang === 'en' ? 'presentation' : 'apresentacao'}-${title || 'teleprompter'}.webm`
+            `${lang === 'en' ? 'presentation' : 'apresentacao'}-${title || 'teleprompter'}`
           )
         }
         onOpenUpgradeModal={() => {

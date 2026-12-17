@@ -30,7 +30,7 @@ import {
   syncUserProfileToFirestore,
 } from '../firebase';
 import { AppLanguage } from '../utils/i18n';
-import { LicenseStatus, STRIPE_CHECKOUT_URL } from '../types/teleprompter';
+import { LicenseStatus, getStripeCheckoutUrl } from '../types/teleprompter';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -379,7 +379,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {!licenseStatus.isPro && (
               <div className="flex flex-col gap-2">
                 <a
-                  href={STRIPE_CHECKOUT_URL}
+                  href={getStripeCheckoutUrl(lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full h-12 rounded-full bg-[#1a1a1a] hover:bg-neutral-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors"

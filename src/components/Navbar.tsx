@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { PWAInstallButton } from './PWAInstallButton';
-import { LicenseStatus, STRIPE_CHECKOUT_URL, TpBrasilModelId } from '../types/teleprompter';
+import { LicenseStatus, getStripeCheckoutUrl, TpBrasilModelId } from '../types/teleprompter';
 import { AppLanguage } from '../utils/i18n';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
@@ -254,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           ) : (
             <a
-              href={STRIPE_CHECKOUT_URL}
+              href={getStripeCheckoutUrl(lang)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-neutral-950 text-[11px] sm:text-xs font-extrabold shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"

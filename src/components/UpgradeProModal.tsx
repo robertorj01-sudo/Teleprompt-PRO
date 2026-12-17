@@ -10,7 +10,7 @@ import {
   Flame,
   Tag,
 } from 'lucide-react';
-import { LicenseStatus, STRIPE_CHECKOUT_URL } from '../types/teleprompter';
+import { LicenseStatus, getStripeCheckoutUrl } from '../types/teleprompter';
 import { AppLanguage } from '../utils/i18n';
 
 interface UpgradeProModalProps {
@@ -182,7 +182,7 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
                 </div>
               ) : (
                 <a
-                  href={STRIPE_CHECKOUT_URL}
+                  href={getStripeCheckoutUrl(lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-amber-500/20 active:scale-95 cursor-pointer whitespace-nowrap flex items-center justify-center gap-2"

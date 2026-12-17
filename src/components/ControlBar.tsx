@@ -267,7 +267,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               {onStartRecording && (
                 <button
                   onClick={isRecording ? onStopRecording : onStartRecording}
-                  className={`p-3 rounded-xl active:scale-95 border transition-all cursor-pointer ${
+                  className={`px-3 py-3 rounded-xl active:scale-95 border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold whitespace-nowrap ${
                     isRecording
                       ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-md'
                       : 'bg-neutral-800 hover:bg-neutral-700 text-rose-400 hover:text-rose-300 border-neutral-700'
@@ -282,7 +282,10 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                       : 'Gravar Apresentação (Câmera + Áudio)'
                   }
                 >
-                  {isRecording ? <Square className="w-5 h-5 fill-current" /> : <Video className="w-5 h-5" />}
+                  {isRecording ? <Square className="w-4 h-4 fill-current shrink-0" /> : <Video className="w-4 h-4 shrink-0" />}
+                  <span className="hidden sm:inline">
+                    {isRecording ? (isEn ? 'Stop' : 'Parar') : (isEn ? 'Record' : 'Gravar')}
+                  </span>
                 </button>
               )}
             </div>

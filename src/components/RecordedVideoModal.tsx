@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Download,
@@ -23,6 +23,7 @@ interface RecordedVideoModalProps {
   durationSeconds: number;
   licenseStatus: LicenseStatus;
   initialFilter?: VideoFilterId;
+  fileExtension?: 'mp4' | 'webm';
   onDownload: () => void;
   onOpenUpgradeModal: () => void;
   onDiscard: () => void;
@@ -36,12 +37,19 @@ export const RecordedVideoModal: React.FC<RecordedVideoModalProps> = ({
   durationSeconds,
   licenseStatus,
   initialFilter = 'normal',
+  fileExtension = 'webm',
   onDownload,
   onOpenUpgradeModal,
   onDiscard,
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<VideoFilterId>(initialFilter);
   const isEn = lang === 'en';
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedFilter(initialFilter);
+    }
+  }, [isOpen, initialFilter]);
 
   if (!isOpen || !videoUrl) return null;
 
@@ -230,7 +238,11 @@ export const RecordedVideoModal: React.FC<RecordedVideoModalProps> = ({
                 className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>{isEn ? 'Download HD Video (.webm)' : 'Baixar Vídeo em HD (.webm)'}</span>
+                <span>
+                  {isEn
+                    ? `Download HD Video (.${fileExtension})`
+                    : `Baixar Vídeo em HD (.${fileExtension})`}
+                </span>
               </button>
             ) : (
               <button

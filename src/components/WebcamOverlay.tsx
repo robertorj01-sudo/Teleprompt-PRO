@@ -10,6 +10,8 @@ interface WebcamOverlayProps {
   videoFilter?: VideoFilterId;
   onSelectFilter?: (filterId: VideoFilterId) => void;
   lang?: AppLanguage;
+  externalStream?: MediaStream | null;
+  isRecording?: boolean;
 }
 
 export const WebcamOverlay: React.FC<WebcamOverlayProps> = ({
@@ -18,6 +20,8 @@ export const WebcamOverlay: React.FC<WebcamOverlayProps> = ({
   videoFilter = 'normal',
   onSelectFilter,
   lang = 'pt',
+  externalStream = null,
+  isRecording = false,
 }) => {
   const isEn = lang === 'en';
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -36,11 +40,29 @@ export const WebcamOverlay: React.FC<WebcamOverlayProps> = ({
       return;
     }
 
+    // Reutiliza o stream único da gravação para não abrir duas câmeras simultâneas no celular/PC
+    if (externalStream) {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+      setError(null);
+      if (videoRef.current) {
+        videoRef.current.srcObject = externalStream;
+      }
+      return;
+    }
+
+    // Enquanto a gravação está sendo inicializada, aguarda o stream compartilhado
+    if (isRecording) {
+      return;
+    }
+
     let isMounted = true;
     setError(null);
 
     navigator.mediaDevices
-      ?.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } })
+      ?.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' } })
       .then((stream) => {
         if (!isMounted) {
           stream.getTracks().forEach((t) => t.stop());
@@ -69,7 +91,7 @@ export const WebcamOverlay: React.FC<WebcamOverlayProps> = ({
         streamRef.current = null;
       }
     };
-  }, [enabled, isEn]);
+  }, [enabled, isEn, externalStream, isRecording]);
 
   if (!enabled) return null;
 
